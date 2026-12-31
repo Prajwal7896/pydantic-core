@@ -371,3 +371,17 @@ def test_union_timedelta_respects_instanceof_check():
 
     s = SchemaSerializer(core_schema.union_schema(choices=[core_schema.timedelta_schema(), test_custom_ser_schema]))
     assert s.to_python('foo') is None
+
+
+def test_timedelta_subclass_serializes_milliseconds():
+    class CustomTimedelta(timedelta):
+        pass
+
+    value = CustomTimedelta(hours=2)
+    s = SchemaSerializer(
+        core_schema.timedelta_schema(),
+        config={'ser_json_temporal': 'milliseconds'},
+    )
+
+    assert s.to_python(value, mode='json') == 7200000.0
+    assert s.to_json(value) == b'7200000.0'
